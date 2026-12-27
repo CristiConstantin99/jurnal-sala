@@ -6,10 +6,10 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* layout: slim sticky header, content, fixed bottom menu */
-:root{--bg:#eef0f3;--card:#fff;--fg:#151a22;--mute:#5d6675;--line:#d5dae2;--field:#f5f6f8;--accent:#2643c7;--on:#fff;--up:#12803c;--down:#c62828;
+:root{--bg:#eef0f3;--card:#fff;--fg:#151a22;--mute:#5d6675;--line:#d5dae2;--field:#f5f6f8;--accent:#2643c7;--on:#fff;--up:#12803c;--down:#c62828;--c3:#b45309;--c4:#8b2fc9;
 --head:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101319;--card:#1a1f28;--fg:#eef1f6;--mute:#99a3b3;--line:#2d3543;--field:#121720;--accent:#8fa4ff;--on:#0d1230;--up:#4ccd7c;--down:#ff7b72;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#101319;--card:#1a1f28;--fg:#eef1f6;--mute:#99a3b3;--line:#2d3543;--field:#121720;--accent:#8fa4ff;--on:#0d1230;--up:#4ccd7c;--down:#ff7b72;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101319;--card:#1a1f28;--fg:#eef1f6;--mute:#99a3b3;--line:#2d3543;--field:#121720;--accent:#8fa4ff;--on:#0d1230;--up:#4ccd7c;--down:#ff7b72;--c3:#fbbf24;--c4:#d39bff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101319;--card:#1a1f28;--fg:#eef1f6;--mute:#99a3b3;--line:#2d3543;--field:#121720;--accent:#8fa4ff;--on:#0d1230;--up:#4ccd7c;--down:#ff7b72;--c3:#fbbf24;--c4:#d39bff;color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font:15px/1.35 var(--body)}
 *{box-sizing:border-box}
 main{max-width:560px;margin:0 auto;padding-bottom:76px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -48,6 +48,21 @@ svg{display:block;width:100%;height:auto}svg text{fill:var(--mute);font:12px var
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:6}
 nav button{flex:1;border:0;border-radius:0;padding:12px 0;font:600 17px var(--head);color:var(--mute)}
 nav button[aria-pressed="true"]{color:var(--accent);box-shadow:inset 0 3px var(--accent)}
+.mute{color:var(--mute);font-size:12px}small.mute{display:block}
+h3{font:600 14px var(--head);text-transform:uppercase;color:var(--mute);margin:12px 0 0}
+.item{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:6px}
+.item span{min-width:0}.item.flat{border-width:1px 0 0;border-radius:0;padding:5px 0}
+.item b{white-space:nowrap;font:600 17px var(--head)}b.mute{font:400 12px var(--body)}
+.wide{width:100%;margin-top:6px}.danger{color:var(--down)}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.legend button{display:flex;align-items:center;gap:6px;padding:6px 10px}.legend i{width:10px;height:10px;border-radius:50%}
+.legend .off{opacity:.45;text-decoration:line-through}
+dialog{width:min(92vw,400px);background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:14px}
+dialog::backdrop{background:rgba(0,0,0,.55)}dialog form{display:flex;flex-direction:column;gap:10px}dialog h2{margin:0;font:600 20px var(--head)}
+main{padding-bottom:88px}
+nav button{font-size:13px;min-width:0;padding:7px 0 6px}
+nav svg{width:22px;height:22px;margin:0 auto 2px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap">
 <main>
@@ -56,32 +71,42 @@ nav button[aria-pressed="true"]{color:var(--accent);box-shadow:inset 0 3px var(-
 <span id="status" role="status">Se încarcă…</span>
 <div class="cols" id="cols" aria-hidden="true"><span>Greutate (kg)</span><span>Set 1 reps</span><span>Set 2 reps</span></div>
 </header>
-<section id="log"></section>
-<section id="cal" hidden></section>
-<section id="chart" hidden><select id="pick" aria-label="Exercițiu"></select><div id="charts"></div><div class="stack"><button id="export">Salvează o copie (CSV)</button><label>Restaurează din copie<input type="file" id="import" accept=".csv,text/csv"></label></div></section>
+<section id="log"></section><section id="cal" hidden></section><section id="ex" hidden></section><section id="prog" hidden></section><section id="chart" hidden></section>
 </main>
-<nav><button id="nLog">Antrenament</button><button id="nCal">Calendar</button><button id="nChart">Progres</button></nav>
+<nav><button id="n_log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>Azi</button><button id="n_cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button><button id="n_ex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12h10M7 7v10M17 7v10M3.500 9.500v5M20.500 9.500v5"/></svg>Exerciții</button><button id="n_prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Programe</button><button id="n_chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M7 15l4-5 3 3 5-7"/></svg>Progres</button></nav>
+<dialog id="dlg"><form id="dform"></form></dialog>
 <script>
-const P={Push:["Lateral Raises","Seated Dumbell Press","Incline Dumbell Chest Press","Machine Chest Fly","Rope Triceps Pressdown"],
-Pull:["Pull Downs","T Bar Rows","Machine Row","Machine Reverse Fly","Incline curls","Reverse grip ez bar curls"],
-Legs:["Adductors machine","laying hamstring curls","Pendulum Squat","Single Leg Press","Dumbell RDL","Machine Standing Calves"],
-Arms:["ez bar curls","Seated alternating Hammer curls","Machine Preacher Curls","Barbell JM Press","Seated Dips","overhead Triceps extension","dumbell forearm curls","dumbell forearm extensions"],
-Upper:["Incline Dumbell Chest Press","Pull ups","Machine Chest Press","Cable Rows","Lateral Raises","Machine Reverse Fly","Lower Back Extensions"]};
 const $=id=>document.getElementById(id);
-// Programs: add more entries here; each keeps its own week documents.
-const PROGRAMS=[{id:"p1",name:"Program 8 săptămâni",weeks:8,days:P,map:{Push:0,Pull:1,Legs:2,Arms:4,Upper:5}}];
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const btn=(text,fn,cls)=>{const b=el("button",cls,text);b.type="button";b.onclick=fn;return b};
+const sel=(opts,value,fn,label)=>{const s=el("select");if(label)s.setAttribute("aria-label",label);opts.forEach(([v,t])=>{const o=el("option",null,t);o.value=v;s.append(o)});s.value=value;if(fn)s.onchange=()=>fn(s.value);return s};
+// armed button: second tap confirms
+const sure=(text,again,fn,cls)=>{const b=btn(text,()=>{if(b.dataset.sure)return fn();b.dataset.sure=1;b.textContent=again},cls||"danger");return b};
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"_");
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const PARTS=["Chest","Back","Lower Back","Shoulders","Biceps","Triceps","Forearms","Quads","Hamstrings","Glutes","Adductors","Calves","Altele"];
+// ids come from the original names so data already logged keeps matching
+const BASE=[["Lateral Raises","Lateral Raises","Shoulders"],["Seated Dumbell Press","Seated Dumbbell Press","Shoulders"],["Incline Dumbell Chest Press","Incline Dumbbell Chest Press","Chest"],["Machine Chest Fly","Machine Chest Fly","Chest"],["Rope Triceps Pressdown","Rope Triceps Pushdown","Triceps"],
+["Pull Downs","Lat Pulldown","Back"],["T Bar Rows","T-Bar Row","Back"],["Machine Row","Machine Row","Back"],["Machine Reverse Fly","Machine Reverse Fly","Shoulders"],["Incline curls","Incline Dumbbell Curl","Biceps"],["Reverse grip ez bar curls","Reverse-Grip EZ-Bar Curl","Biceps"],
+["Adductors machine","Hip Adductor Machine","Adductors"],["laying hamstring curls","Lying Leg Curl","Hamstrings"],["Pendulum Squat","Pendulum Squat","Quads"],["Single Leg Press","Single-Leg Press","Quads"],["Dumbell RDL","Dumbbell Romanian Deadlift","Glutes"],["Machine Standing Calves","Standing Calf Raise Machine","Calves"],
+["ez bar curls","EZ-Bar Curl","Biceps"],["Seated alternating Hammer curls","Seated Alternating Hammer Curl","Biceps"],["Machine Preacher Curls","Machine Preacher Curl","Biceps"],["Barbell JM Press","Barbell JM Press","Triceps"],["Seated Dips","Seated Dip","Triceps"],["overhead Triceps extension","Overhead Triceps Extension","Triceps"],["dumbell forearm curls","Dumbbell Wrist Curl","Forearms"],["dumbell forearm extensions","Dumbbell Wrist Extension","Forearms"],
+["Pull ups","Pull-Up","Back"],["Machine Chest Press","Machine Chest Press","Chest"],["Cable Rows","Seated Cable Row","Back"],["Lower Back Extensions","Back Extension","Lower Back"]];
+const P1=[["Push",0,["Lateral Raises","Seated Dumbell Press","Incline Dumbell Chest Press","Machine Chest Fly","Rope Triceps Pressdown"]],
+["Pull",1,["Pull Downs","T Bar Rows","Machine Row","Machine Reverse Fly","Incline curls","Reverse grip ez bar curls"]],
+["Legs",2,["Adductors machine","laying hamstring curls","Pendulum Squat","Single Leg Press","Dumbell RDL","Machine Standing Calves"]],
+["Arms",4,["ez bar curls","Seated alternating Hammer curls","Machine Preacher Curls","Barbell JM Press","Seated Dips","overhead Triceps extension","dumbell forearm curls","dumbell forearm extensions"]],
+["Upper",5,["Incline Dumbell Chest Press","Pull ups","Machine Chest Press","Cable Rows","Lateral Raises","Machine Reverse Fly","Lower Back Extensions"]]];
 const WD=["Luni","Marți","Miercuri","Joi","Vineri","Sâmbătă","Duminică"];
 const MO=["ianuarie","februarie","martie","aprilie","mai","iunie","iulie","august","septembrie","octombrie","noiembrie","decembrie"];
-const key=(d,n)=>(d+"_"+n).toLowerCase().replace(/[^a-z0-9]+/g,"_");
+
+/* ---- storage: every document is {entries:{key:value}} ---- */
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
-// server: last known account copy. dirty: edits not yet confirmed (also kept on the device).
 let server=get("j2_server")||{},dirty=get("j2_dirty")||{},col=null,synced=false,dl=null,writing=false,timer;
-const old=get("jurnal");if(old&&!get("j2_dirty"))for(const w in old)dirty["w"+w]={...old[w]};
 const doc=id=>({...(server[id]||{}),...(dirty[id]||{})});
-function change(id,k,v){(dirty[id]=dirty[id]||{})[k]=v;const ok=put("j2_dirty",dirty);
- status(!ok?"Nu pot păstra datele pe acest dispozitiv.":col&&synced?"Se salvează…":"Salvat pe acest dispozitiv ✓");clearTimeout(timer);timer=setTimeout(save,400)}
 function status(t){$("status").textContent=t}
+function change(id,k,v){(dirty[id]=dirty[id]||{})[k]=v;cache=null;const ok=put("j2_dirty",dirty);
+ status(!ok?"Nu pot păstra datele pe acest dispozitiv.":col&&synced?"Se salvează…":"Salvat pe acest dispozitiv ✓");clearTimeout(timer);timer=setTimeout(save,400)}
 async function save(){clearTimeout(timer);if(writing||!col||!synced||!Object.keys(dirty).length)return;writing=true;
  try{for(const id of Object.keys(dirty)){const sent={...dirty[id]},all=doc(id);
    await col.doc(id).set({entries:all});server[id]=all;
@@ -90,137 +115,217 @@ async function save(){clearTimeout(timer);if(writing||!col||!synced||!Object.key
   status("Salvat în cont ✓");writing=false;save()}
  catch(e){writing=false;status("Nu s-a salvat în cont ("+((e&&e.code)||"eroare")+"). Reîncerc.");timer=setTimeout(save,5000)}}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
+const copy=o=>JSON.parse(JSON.stringify(o));
+const cfg=()=>doc("config");
 
-const prog=()=>PROGRAMS.find(p=>p.id===doc("config").program)||PROGRAMS[0];
-const wid=(p,w)=>(p.id==="p1"?"w":p.id+"-w")+w;
-const entry=(w,k)=>doc(wid(prog(),w))[k]||{};
-const num=s=>{s=String(s??"").trim().replace(",",".");return /^\d+(\.\d+)?$/.test(s)?+s:null};
-const reps=s=>{const m=String(s??"").trim().match(/^(\d+)(?:[.,](\d+))?$/);return m?+m[1]+.5*(+m[2]||0):null};
-function load(w,k){for(;w>0;w--){const v=num(entry(w,k).load);if(v!==null)return v}return null}
-function stats(w,k){const e=entry(w,k),a=reps(e.r1),b=reps(e.r2),l=(a===null&&b===null)?null:load(w,k);
- return{load:l,r1:a,r2:b,vol:l===null?null:l*((a||0)+(b||0))}}
-const fmt=n=>n===null?"":String(Math.round(n*100)/100).replace(".",",");
-const cmp=(a,b)=>a===null||b===null||a===b?"":a>b?"up":"down";
+/* ---- exercises, programs, runs ---- */
+function exercises(){const m={};BASE.forEach(([o,name,part])=>m[slug(o)]={id:slug(o),name,part});
+ for(const k in cfg())if(k.startsWith("ex_"))m[k.slice(3)]={id:k.slice(3),...cfg()[k]};return m}
+function programs(){const c=cfg(),m={p1:{id:"p1",name:"Program 1",weeks:8,days:P1.map(([n,wd,ex])=>({id:slug(n),name:n,wd:c["p1_"+n]??wd,ex:ex.map(slug)}))}};
+ for(const k in c)if(k.startsWith("prog_"))m[k.slice(5)]={id:k.slice(5),...c[k]};
+ for(const id in m)if(m[id].deleted)delete m[id];return m}
+const saveProg=p=>{const {id,...v}=p;change("config","prog_"+id,copy(v))};
+function runs(){const c=cfg(),m={};if(c.start)m.r1={id:"r1",program:"p1",start:c.start};
+ for(const k in c)if(k.startsWith("run_"))m[k.slice(4)]={id:k.slice(4),...c[k]};
+ return Object.values(m).filter(r=>!r.deleted).sort((a,b)=>a.start<b.start?-1:1)}
+const saveRun=r=>{const {id,...v}=r;change("config","run_"+id,copy(v))};
+const wid=(run,w)=>(run==="r1"?"w":run+"-w")+w;
 
 const at=(y,m,d)=>new Date(y,m,d,12);
 const today=()=>{const n=new Date();return at(n.getFullYear(),n.getMonth(),n.getDate())};
 const add=(d,n)=>at(d.getFullYear(),d.getMonth(),d.getDate()+n);
-const wd=d=>(d.getDay()+6)%7;
-const monday=d=>add(d,-wd(d));
+const wdOf=d=>(d.getDay()+6)%7;
+const monday=d=>add(d,-wdOf(d));
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const parse=s=>{const [y,m,d]=s.split("-").map(Number);return at(y,m-1,d)};
 const short=d=>d.getDate()+" "+MO[d.getMonth()].slice(0,3);
-const start=()=>doc("config").start?parse(doc("config").start):null;
-const mapOf=p=>{const c=doc("config"),m={};for(const d in p.days)m[d]=c[p.id+"_"+d]??p.map[d];return m};
-// the workout planned on a date, or null
-function plan(date){const s=start(),p=prog();if(!s)return null;const w=Math.round((monday(date)-s)/6048e5)+1;
- if(w<1||w>p.weeks)return null;const m=mapOf(p),day=Object.keys(m).find(d=>m[d]===wd(date));return{week:w,day:day||null}}
-const dateOf=(w,day)=>add(start(),(w-1)*7+mapOf(prog())[day]);
-function sessions(){const p=prog(),m=mapOf(p),days=Object.keys(m).sort((a,b)=>m[a]-m[b]),out=[];
- for(let w=1;w<=p.weeks;w++)days.forEach(day=>out.push({week:w,day}));return out}
-const hasData=(w,day)=>prog().days[day].some(n=>stats(w,key(day,n)).vol!==null);
+const num=s=>{s=String(s??"").trim().replace(",",".");return /^\d+(\.\d+)?$/.test(s)?+s:null};
+const reps=s=>{const m=String(s??"").trim().match(/^(\d+)(?:[.,](\d+))?$/);return m?+m[1]+.5*(+m[2]||0):null};
+const fmt=n=>n===null?"":String(Math.round(n*100)/100).replace(".",",");
+const cmp=(a,b)=>a===null||b===null||a===b?"":a>b?"up":"down";
 
-let view="log",open=null,selected=iso(today()),month=today();
-function current(){if(open)return open;const p=plan(today());return p&&p.day?{week:p.week,day:p.day}:null}
+// all planned workouts plus the history of every exercise, rebuilt after each change
+let cache=null;
+function model(){if(cache)return cache;const P=programs(),list=[],byDate={},skipped={},hist={};
+ runs().forEach(r=>{const p=P[r.program];if(!p)return;const s=parse(r.start);
+  for(let w=1;w<=p.weeks;w++){const d=doc(wid(r.id,w));p.days.forEach(day=>{const date=iso(add(s,(w-1)*7+day.wd));
+   const logged=day.ex.some(x=>{const e=d[day.id+"_"+x];return e&&(e.r1||e.r2)});
+   const x={run:r,p,week:w,day,date};
+   if(!logged){if(r.end&&date>=r.end)return;if((r.skip||[]).includes(date)){skipped[date]=x;return}}
+   list.push(x)})}});
+ list.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+ list.forEach(x=>{byDate[x.date]=x;const d=doc(wid(x.run.id,x.week));x.items={};
+  x.day.ex.forEach(ex=>{const k=x.day.id+"_"+ex,h=hist[k]=hist[k]||[],prev=h[h.length-1]||null,e=d[k]||{};
+   const load=num(e.load)??(prev?prev.load:null),a=reps(e.r1),b=reps(e.r2),done=a!==null||b!==null;
+   const it={date:x.date,load,r1:a,r2:b,vol:done&&load!==null?load*((a||0)+(b||0)):null,raw:e};
+   x.items[ex]={it,prev};if(done||num(e.load)!==null)h.push(it)})});
+ return cache={list,byDate,skipped,hist}}
+
+/* ---- views ---- */
+let view="log",open=null,selected=iso(today()),month=today(),editing=null,by="part",group=null,detail=null;
+const shown={load:true,vol:true,r1:false,r2:false};
 function header(h,sub,arrows,cols){$("h").textContent=h;$("sub").textContent=sub;$("prev").hidden=$("next").hidden=!arrows;$("cols").hidden=!cols}
-function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function current(){const m=model();if(open){const x=m.list.find(x=>x.date===open);if(x)return x}return m.byDate[iso(today())]||null}
 
-function renderLog(){const box=$("log");box.textContent="";const c=current(),s=start();
- if(!c){const empty=el("div","ex"),stack=el("div","stack"),t=plan(today());
-  if(!s){header("Niciun program pornit",WD[wd(today())]+", "+short(today()),false,false);
-   empty.append(el("h2",null,"Alege când începi"),el("div","last","Deschide calendarul, apasă pe o zi din săptămâna dorită și dă Start."))}
-  else{header(t?"Zi liberă":"În afara programului",WD[wd(today())]+", "+short(today()),false,false);
-   const nx=sessions().find(x=>dateOf(x.week,x.day)>today());
-   if(nx){const b=el("button","main","Deschide următorul: "+nx.day+", "+short(dateOf(nx.week,nx.day)));b.onclick=()=>{open=nx;render()};stack.append(b)}
-   empty.append(el("h2",null,"Azi nu ai antrenament"))}
-  const go=el("button",nx0(stack),"Mergi la calendar");go.onclick=()=>tab("cal");stack.append(go);empty.append(stack);box.append(empty);return}
- const {week,day}=c,date=s?dateOf(week,day):null;
- header(day+" · Săpt. "+week,date?(iso(date)===iso(today())?"Azi, ":WD[wd(date)]+", ")+short(date):"",true,true);
- prog().days[day].forEach(n=>{const k=key(day,n),card=el("div","ex");card.dataset.k=k;
-  const line=el("div","line");line.append(el("h2",null,n),el("span","vol"));card.append(line,el("div","last"));
-  const f=el("div","fields");[["load","Greutate"],["r1","Set 1"],["r2","Set 2"]].forEach(([name,label])=>{
-   const i=el("input");i.id=k+"_"+name;i.dataset.f=name;i.inputMode="decimal";i.autocomplete="off";i.setAttribute("aria-label",n+", "+label);
-   i.oninput=()=>{const w=wid(prog(),week);change(w,k,{...entry(week,k),[name]:i.value.trim()});paint(card,week)};i.onchange=save;f.append(i)});
-  card.append(f);box.append(card);paint(card,week)})}
-const nx0=stack=>stack.children.length?"":"main";
-function paint(card,week){const k=card.dataset.k,s=stats(week,k),none={load:null,r1:null,r2:null,vol:null},p=week>1?stats(week-1,k):none,pe=week>1?entry(week-1,k):{};
- card.querySelector(".last").textContent=week===1?"Prima săptămână":p.vol===null?"Fără date săptămâna trecută":"Data trecută: "+fmt(p.load)+" kg × "+(pe.r1||"-")+" și "+(pe.r2||"-");
- card.querySelectorAll("input").forEach(i=>{const f=i.dataset.f;if(i!==document.activeElement)i.value=entry(week,k)[f]||"";
-  if(f==="load"){i.placeholder=fmt(load(week-1,k));i.className=cmp(load(week,k),load(week-1,k))}
-  else i.className=i.value&&reps(i.value)===null?"down":cmp(s[f],p[f])});
- const v=card.querySelector(".vol");v.textContent=s.vol===null?"":fmt(s.vol)+" kg";v.className="vol "+cmp(s.vol,p.vol)}
+function renderLog(){const box=$("log");box.textContent="";const c=current(),t=today();
+ if(!c){const m=model(),card=el("div","ex"),stack=el("div","stack"),nx=m.list.find(x=>x.date>iso(t));
+  header(runs().length?"Zi liberă":"Niciun program pornit",WD[wdOf(t)]+", "+short(t),false,false);
+  card.append(el("h2",null,runs().length?"Azi nu ai antrenament":"Alege când începi"));
+  if(nx)stack.append(btn("Deschide următorul: "+nx.day.name+", "+short(parse(nx.date)),()=>{open=nx.date;render()},"main"));
+  stack.append(btn("Mergi la calendar",()=>tab("cal"),nx?"":"main"));card.append(stack);box.append(card);return}
+ const date=parse(c.date),E=exercises();
+ header(c.day.name+" · Săpt. "+c.week,(c.date===iso(t)?"Azi, ":WD[wdOf(date)]+", ")+short(date),true,true);
+ c.day.ex.forEach(ex=>{const card=el("div","ex");card.dataset.ex=ex;const line=el("div","line");
+  line.append(el("h2",null,E[ex]?E[ex].name:ex),el("span","vol"));card.append(line);const f=el("div","fields");
+  [["load","greutate"],["r1","set 1"],["r2","set 2"]].forEach(([name,label])=>{const i=el("input"),k=c.day.id+"_"+ex;
+   i.id=k+"_"+name;i.dataset.f=name;i.inputMode="decimal";i.autocomplete="off";i.setAttribute("aria-label",(E[ex]?E[ex].name:ex)+", "+label);
+   i.oninput=()=>{const w=wid(c.run.id,c.week);change(w,k,{...(doc(w)[k]||{}),[name]:i.value.trim()});paint()};i.onchange=save;f.append(i)});
+  card.append(f);box.append(card)});
+ if(!c.day.ex.length)box.append(el("div","ex","Ziua asta nu are exerciții. Adaugă-le în Programe."));
+ paint()}
+function paint(){const c=current();if(!c)return;document.querySelectorAll("#log .ex[data-ex]").forEach(card=>{
+ const {it,prev}=c.items[card.dataset.ex],p=prev||{load:null,r1:null,r2:null,vol:null,raw:{}};
+ card.querySelectorAll("input").forEach(i=>{const f=i.dataset.f;if(i!==document.activeElement)i.value=it.raw[f]||"";
+  if(f==="load"){i.placeholder=fmt(p.load);i.className=cmp(it.load,p.load)}
+  else{i.placeholder=p.raw[f]||"";i.className=i.value&&reps(i.value)===null?"down":cmp(it[f],p[f])}});
+ const v=card.querySelector(".vol");v.textContent=it.vol===null?"":fmt(it.vol)+" kg";v.className="vol "+cmp(it.vol,p.vol)})}
 
-function renderCal(){const box=$("cal");box.textContent="";const p=prog();
- header(MO[month.getMonth()]+" "+month.getFullYear(),p.name,true,false);
+function renderCal(){const box=$("cal");box.textContent="";const m=model();
+ header(MO[month.getMonth()]+" "+month.getFullYear(),"Apasă pe o zi",true,false);
  const g=el("div","cal");g.append(el("small"));["L","Ma","Mi","J","V","S","D"].forEach(t=>g.append(el("small",null,t)));
  const first=at(month.getFullYear(),month.getMonth(),1),last=at(month.getFullYear(),month.getMonth()+1,0);
- for(let row=monday(first);row<=last;row=add(row,7)){const pl=plan(row);g.append(el("small",null,pl?"S"+pl.week:""));
-  for(let i=0;i<7;i++){const d=add(row,i),x=plan(d),b=el("button",null,String(d.getDate()));
+ for(let row=monday(first);row<=last;row=add(row,7)){const days=[...Array(7)].map((_,i)=>add(row,i));
+  const any=days.map(d=>m.byDate[iso(d)]).find(Boolean);g.append(el("small",null,any?"S"+any.week:""));
+  days.forEach(d=>{const x=m.byDate[iso(d)],b=btn(String(d.getDate()),()=>{selected=iso(d);renderCal()});
    if(d.getMonth()!==month.getMonth())b.classList.add("out");if(iso(d)===iso(today()))b.classList.add("today");if(iso(d)===selected)b.classList.add("sel");
-   if(x&&x.day){b.append(el("b",null,x.day));if(hasData(x.week,x.day))b.classList.add("done")}
-   b.onclick=()=>{selected=iso(d);renderCal()};g.append(b)}}
+   if(x){b.append(el("b",null,x.day.name));if(Object.values(x.items).some(v=>v.it.vol!==null))b.classList.add("done")}g.append(b)})}
  box.append(g);
- const sel=parse(selected),x=plan(sel),stack=el("div","stack");
- if(x&&x.day){const b=el("button","main","Deschide "+x.day+", "+short(sel));b.onclick=()=>{open={week:x.week,day:x.day};tab("log")};stack.append(b)}
- const m=monday(sel),same=start()&&iso(m)===iso(start());
- if(!same){const label=(start()?"Mută startul la ":"Start program din ")+short(m);const b=el("button",x&&x.day?"":"main",label);
-  b.onclick=()=>{if(start()&&!b.dataset.sure){b.dataset.sure=1;b.textContent="Apasă din nou: săptămâna 1 începe la "+short(m);return}
-   change("config","start",iso(m));open=null;renderCal()};stack.append(b)}
- box.append(stack);
- const card=el("div","ex");card.append(el("h2",null,"Zilele de antrenament"));const map=el("div","map"),cur=mapOf(p);
- for(const day in p.days){const l=el("label",null,day),se=el("select");WD.forEach((n,i)=>{const o=el("option",null,n);o.value=i;se.append(o)});se.value=cur[day];
-  se.onchange=()=>{const v=+se.value,other=Object.keys(cur).find(d=>d!==day&&cur[d]===v);
-   if(other)change("config",p.id+"_"+other,cur[day]);change("config",p.id+"_"+day,v);renderCal()};l.append(se);map.append(l)}
- card.append(map);box.append(card);
- if(PROGRAMS.length>1){const se=el("select");PROGRAMS.forEach(q=>{const o=el("option",null,q.name);o.value=q.id;se.append(o)});se.value=p.id;se.onchange=()=>{change("config","program",se.value);open=null;renderCal()};box.prepend(se)}}
+ const day=parse(selected),x=m.byDate[selected],mon=iso(monday(day));
+ if(x){const card=el("div","ex"),stack=el("div","stack");card.append(el("h2",null,x.day.name+", "+short(day)),el("small","mute",x.p.name+" · săptămâna "+x.week));
+  stack.append(btn("Deschide antrenamentul",()=>{open=x.date;tab("log")},"main"));
+  const logged=Object.values(x.items).some(v=>v.it.r1!==null||v.it.r2!==null);
+  if(!logged&&selected>=iso(today())){stack.append(btn("Șterge doar antrenamentul ăsta",()=>{saveRun({...x.run,skip:[...(x.run.skip||[]),x.date]});renderCal()}));
+   stack.append(sure("Șterge toate de la "+short(day)+" încolo","Apasă din nou ca să ștergi",()=>{saveRun({...x.run,end:selected});renderCal()}))}
+  card.append(stack);box.append(card)}
+ const gone=m.skipped[selected];if(gone)box.append(btn("Restaurează "+gone.day.name+", "+short(day),()=>{saveRun({...gone.run,skip:gone.run.skip.filter(d=>d!==selected)});renderCal()},"wide"));
+ const P=Object.values(programs()),card=el("div","ex");card.append(el("h2",null,"Start program din săptămâna "+short(parse(mon))));
+ let pick=P[0]&&P[0].id;card.append(sel(P.map(p=>[p.id,p.name+" ("+p.weeks+" săpt.)"]),pick,v=>pick=v,"Program"));
+ const later=runs().some(r=>!r.end||r.end>mon),go=()=>{if(!pick)return;
+  runs().forEach(r=>{if(r.start>=mon)saveRun({...r,deleted:!hasLogs(r),end:mon});else if(!r.end||r.end>mon)saveRun({...r,end:mon})});
+  saveRun({id:uid("r"),program:pick,start:mon});open=null;renderCal()};
+ const stack=el("div","stack");stack.append(later?sure("Start","Înlocuiește ce e planificat de atunci. Apasă din nou",go,"main"):btn("Start",go,"main"));card.append(stack);box.append(card)}
+const hasLogs=r=>model().list.some(x=>x.run.id===r.id&&Object.values(x.items).some(v=>v.it.r1!==null||v.it.r2!==null));
 
-function graph(title,series){const W=520,H=170,all=series.flatMap(s=>s.v).filter(x=>x!==null),max=Math.max(1,...all)*1.15,x=i=>30+i*(W-60)/7,y=v=>H-28-v/max*(H-50);
-let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+title+'"><line x1="10" x2="'+(W-10)+'" y1="'+(H-28)+'" y2="'+(H-28)+'" stroke="var(--line)"/>';
-for(let i=0;i<8;i++)s+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle">S'+(i+1)+'</text>';
-series.forEach((se,j)=>{const pts=se.v.map((v,i)=>v===null?null:[x(i),y(v),v]).filter(Boolean);
-s+='<polyline fill="none" stroke="'+se.c+'" stroke-width="3" points="'+pts.map(p=>p[0]+","+p[1]).join(" ")+'"/>';
-pts.forEach(p=>{s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="'+se.c+'"/><text class="v" x="'+p[0]+'" y="'+(p[1]+(j?18:-9))+'" text-anchor="middle">'+fmt(p[2])+'</text>'})});
-return '<div class="ex"><h2>'+title+'</h2>'+s+'</svg></div>'}
-function renderChart(){header("Progres","pe exercițiu",false,false);const pick=$("pick");
- if(!pick.options.length){for(const d in prog().days)prog().days[d].forEach(n=>{const o=el("option",null,n+" ("+d+")");o.value=key(d,n);pick.append(o)});pick.onchange=renderChart}
- const k=pick.value,a=[...Array(prog().weeks)].map((_,i)=>stats(i+1,k));
- if(a.every(s=>s.vol===null)){$("charts").innerHTML='<div class="ex">Graficele apar după ce completezi repetările pentru acest exercițiu.</div>';return}
- $("charts").innerHTML=graph("Greutate (kg)",[{v:a.map(s=>s.load),c:"var(--accent)"}])+graph("Volum (kg)",[{v:a.map(s=>s.vol),c:"var(--up)"}])+
- graph("Repetări: set 1 și set 2 (gri)",[{v:a.map(s=>s.r1),c:"var(--accent)"},{v:a.map(s=>s.r2),c:"var(--mute)"}])}
+/* ---- dialog ---- */
+function ask(title,fields,ok,onOk){const d=$("dlg"),f=$("dform");f.textContent="";f.append(el("h2",null,title));const inputs={};
+ fields.forEach(x=>{const l=el("label",null,x.label);let i;if(x.options)i=sel(x.options.map(o=>[o,o]),x.value||x.options[0]);else{i=el("input");i.value=x.value||"";i.required=true;i.autocomplete="off"}
+  inputs[x.name]=i;l.append(i);f.append(l)});
+ const s=el("button","main",ok);s.type="submit";f.append(s,btn("Renunță",()=>d.close()));
+ f.onsubmit=e=>{e.preventDefault();const v={};for(const k in inputs)v[k]=inputs[k].value.trim();if(Object.values(v).some(x=>!x))return;d.close();onOk(v)};d.showModal()}
+const exForm=(ex,done)=>ask(ex?"Editează exercițiul":"Exercițiu nou",[{name:"name",label:"Nume",value:ex&&ex.name},{name:"part",label:"Grupă musculară",options:PARTS,value:ex&&ex.part}],"Salvează",
+ v=>{const id=ex?ex.id:uid("x");change("config","ex_"+id,v);done(id)});
 
-function render(){["log","cal","chart"].forEach(v=>$(v).hidden=v!==view);
- [["nLog","log"],["nCal","cal"],["nChart","chart"]].forEach(([b,v])=>$(b).setAttribute("aria-pressed",v===view));
- ({log:renderLog,cal:renderCal,chart:renderChart})[view]()}
+function renderEx(){const box=$("ex");box.textContent="";const E=Object.values(exercises());header("Exerciții",E.length+" în listă",false,false);
+ box.append(btn("+ Exercițiu nou",()=>exForm(null,renderEx),"main wide"));
+ PARTS.forEach(part=>{const list=E.filter(e=>e.part===part).sort((a,b)=>a.name.localeCompare(b.name));if(!list.length)return;box.append(el("h3",null,part));
+  list.forEach(e=>{const row=el("div","item");row.append(el("span",null,e.name),btn("Editează",()=>exForm(e,renderEx)));box.append(row)})})}
+
+function renderProg(){const box=$("prog");box.textContent="";const P=programs(),E=exercises(),p=editing&&P[editing];
+ if(!p){header("Programe","",false,false);
+  Object.values(P).forEach(q=>{const row=el("div","item");row.append(el("span",null,q.name+" · "+q.weeks+" săpt. · "+q.days.length+" zile"),btn("Deschide",()=>{editing=q.id;renderProg()}));box.append(row)});
+  box.append(btn("+ Program nou",()=>ask("Program nou",[{name:"name",label:"Nume",value:"Program "+(Object.keys(P).length+1)},{name:"weeks",label:"Câte săptămâni",value:"8"}],"Creează",
+   v=>{const id=uid("p");saveProg({id,name:v.name,weeks:Math.min(52,Math.max(1,parseInt(v.weeks)||8)),days:[{id:uid("d"),name:"Ziua 1",wd:0,ex:[]}]});editing=id;renderProg()}),"main wide"));
+  const card=el("div","ex"),stack=el("div","stack");card.append(el("h2",null,"Copie de siguranță"));
+  stack.append(btn("Salvează o copie",backup));const l=el("label",null,"Restaurează din copie"),i=el("input");i.type="file";i.accept=".json,application/json";i.onchange=()=>restore(i.files[0]);l.append(i);stack.append(l);card.append(stack);box.append(card);return}
+ header(p.name,"Editare program",false,false);const upd=fn=>{const q=copy(p);fn(q);saveProg(q);renderProg()};
+ const top=el("div","stack");top.append(btn("‹ Toate programele",()=>{editing=null;renderProg()}),
+  btn("Redenumește / durată",()=>ask("Program",[{name:"name",label:"Nume",value:p.name},{name:"weeks",label:"Câte săptămâni",value:String(p.weeks)}],"Salvează",v=>upd(q=>{q.name=v.name;q.weeks=Math.min(52,Math.max(1,parseInt(v.weeks)||q.weeks))}))));box.append(top);
+ p.days.forEach((day,n)=>{const card=el("div","ex"),line=el("div","line");line.append(el("h2",null,day.name),btn("Redenumește",()=>ask("Ziua de antrenament",[{name:"name",label:"Nume",value:day.name}],"Salvează",v=>upd(q=>q.days[n].name=v.name))));card.append(line);
+  card.append(sel(WD.map((t,i)=>[i,t]),day.wd,v=>{const other=p.days.findIndex((d,i)=>i!==n&&d.wd===+v);upd(q=>{if(other>=0)q.days[other].wd=day.wd;q.days[n].wd=+v})},"Ziua din săptămână pentru "+day.name));
+  day.ex.forEach((ex,i)=>{const row=el("div","item flat");row.append(el("span",null,E[ex]?E[ex].name:ex),btn("✕",()=>upd(q=>q.days[n].ex.splice(i,1))));row.lastChild.setAttribute("aria-label","Scoate din zi");card.append(row)});
+  const free=Object.values(E).filter(e=>!day.ex.includes(e.id)).sort((a,b)=>a.name.localeCompare(b.name));
+  card.append(sel([["","+ Adaugă exercițiu existent"],...free.map(e=>[e.id,e.name+" · "+e.part])],"",v=>{if(v)upd(q=>q.days[n].ex.push(v))},"Adaugă exercițiu existent"));
+  const stack=el("div","stack");stack.append(btn("+ Exercițiu nou",()=>exForm(null,id=>upd(q=>q.days[n].ex.push(id)))),sure("Șterge ziua","Apasă din nou ca să ștergi ziua",()=>upd(q=>q.days.splice(n,1))));card.append(stack);box.append(card)});
+ if(p.days.length<7)box.append(btn("+ Zi de antrenament",()=>upd(q=>{const used=q.days.map(d=>d.wd);q.days.push({id:uid("d"),name:"Ziua "+(q.days.length+1),wd:[0,1,2,3,4,5,6].find(i=>!used.includes(i)),ex:[]})}),"main wide"));
+ if(p.id!=="p1"&&!runs().some(r=>r.program===p.id))box.append(sure("Șterge programul","Apasă din nou ca să ștergi programul",()=>{change("config","prog_"+p.id,{deleted:true});editing=null;renderProg()},"danger wide"))}
+
+/* ---- progress ---- */
+// change in volume from the first to the latest logged session, per day+exercise
+function trends(){const m=model(),out=[];for(const k in m.hist){const h=m.hist[k].filter(i=>i.vol!==null);if(!h.length)continue;
+ const x=m.list.find(x=>x.day.ex.some(e=>x.day.id+"_"+e===k)),ex=x.day.ex.find(e=>x.day.id+"_"+e===k);
+ out.push({k,ex,day:x.day.name,pct:h.length>1&&h[0].vol>0?(h[h.length-1].vol/h[0].vol-1)*100:null,h})}return out}
+const pctEl=v=>el("b",v===null?"mute":v>0?"up":v<0?"down":"",v===null?"o singură dată":(v>0?"+":"")+Math.round(v)+"%");
+function renderChart(){const box=$("chart");box.textContent="";const E=exercises(),T=trends();
+ if(detail){const t=T.find(t=>t.k===detail);if(t){header(E[t.ex]?E[t.ex].name:t.ex,t.day,false,false);box.append(btn("‹ Înapoi",()=>{detail=null;renderChart()},"wide"));box.append(graph(t.h.slice(-12)));return}detail=null}
+ header("Progres",group?group:"Volum: prima vs. ultima dată",false,false);
+ const name=t=>by==="part"?(E[t.ex]?E[t.ex].part:"Altele"):t.day;
+ if(!group){const seg=el("div","seg");[["part","Grupă musculară"],["day","Zi de antrenament"]].forEach(([v,t])=>{const b=btn(t,()=>{by=v;renderChart()},by===v?"main":"");seg.append(b)});box.append(seg)}
+ else box.append(btn("‹ Înapoi",()=>{group=null;renderChart()},"wide"));
+ if(!T.length){box.append(el("div","ex","Progresul apare după ce completezi primul antrenament."));return}
+ const rows=group?T.filter(t=>name(t)===group).map(t=>({label:(E[t.ex]?E[t.ex].name:t.ex)+(by==="part"?" · "+t.day:""),pct:t.pct,go:()=>{detail=t.k;renderChart()}}))
+  :[...new Set(T.map(name))].map(g=>{const v=T.filter(t=>name(t)===g).map(t=>t.pct).filter(v=>v!==null);return{label:g,pct:v.length?v.reduce((a,b)=>a+b,0)/v.length:null,go:()=>{group=g;renderChart()}}});
+ const chart=multi(group?T.filter(t=>name(t)===group).map(t=>({label:(E[t.ex]?E[t.ex].name:t.ex)+(by==="part"?" · "+t.day:""),items:[t]}))
+  :[...new Set(T.map(name))].map(g=>({label:g,items:T.filter(t=>name(t)===g)})));if(chart)box.append(chart);
+ rows.forEach(r=>{const b=btn("",r.go,"item");b.append(el("span",null,r.label),pctEl(r.pct));box.append(b)})}
+// one line per group (or per exercise): % change in volume since the first time, by week
+const hidden=new Set();
+function multi(sets){const weeks=new Set();
+ sets.forEach(s=>{s.pts={};s.items.forEach(t=>{const first=t.h[0].vol;if(!(first>0))return;const byWeek={};
+   t.h.forEach(i=>byWeek[iso(monday(parse(i.date)))]=(i.vol/first-1)*100);
+   for(const w in byWeek){(s.pts[w]=s.pts[w]||[]).push(byWeek[w]);weeks.add(w)}})});
+ const X=[...weeks].sort().slice(-12),card=el("div","ex"),W=360,H=220,n=X.length;if(!n)return null;
+ sets.forEach((s,i)=>{s.c="hsl("+(225+i*137.5)%360+" 70% 52%)";s.v=X.map(w=>s.pts[w]?s.pts[w].reduce((a,b)=>a+b,0)/s.pts[w].length:null)});
+ const vis=sets.filter(s=>!hidden.has(s.label)),all=vis.flatMap(s=>s.v).filter(v=>v!==null);
+ const lo=Math.min(0,...all),hi=Math.max(10,...all),x=i=>n<2?W/2:38+i*(W-52)/(n-1),y=v=>12+(hi-v)/(hi-lo)*(H-40);
+ let g='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Progres în volum">';
+ [...new Set([lo,0,hi])].forEach(v=>g+='<line x1="34" x2="'+(W-8)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="30" y="'+(y(v)+4)+'" text-anchor="end">'+Math.round(v)+'%</text>');
+ X.forEach((w,i)=>{if(n<7||i%2===(n-1)%2){const d=parse(w);g+='<text x="'+x(i)+'" y="'+(H-6)+'" text-anchor="middle">'+d.getDate()+'.'+(d.getMonth()+1)+'</text>'}});
+ vis.forEach(s=>{const pts=s.v.map((v,i)=>v===null?null:[x(i),y(v)]).filter(Boolean);
+  g+='<polyline fill="none" stroke="'+s.c+'" stroke-width="2.5" points="'+pts.map(p=>p.join(",")).join(" ")+'"/>';
+  pts.forEach(p=>g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.5" fill="'+s.c+'"/>')});
+ card.innerHTML=g+"</svg>";const leg=el("div","legend");
+ sets.forEach(s=>{const off=hidden.has(s.label),b=btn("",()=>{off?hidden.delete(s.label):hidden.add(s.label);renderChart()},off?"off":""),dot=el("i");dot.style.background=s.c;b.append(dot,s.label);b.setAttribute("aria-pressed",!off);leg.append(b)});
+ card.append(leg,el("small","mute","Volum față de prima dată, pe săptămâni. Apasă pe un nume ca să ascunzi linia."));return card}
+const SERIES=[["load","Greutate","var(--accent)"],["vol","Volum","var(--up)"],["r1","Set 1","var(--c3)"],["r2","Set 2","var(--c4)"]];
+function graph(h){const card=el("div","ex"),W=360,H=230,n=h.length,x=i=>n<2?W/2:24+i*(W-48)/(n-1);
+ let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Evoluție"><line x1="8" x2="'+(W-8)+'" y1="'+(H-24)+'" y2="'+(H-24)+'" stroke="var(--line)"/>';
+ h.forEach((p,i)=>{if(n<7||i%2===(n-1)%2){const d=parse(p.date);s+='<text x="'+x(i)+'" y="'+(H-6)+'" text-anchor="middle">'+d.getDate()+'.'+(d.getMonth()+1)+'</text>'}});
+ SERIES.forEach(([f,,c],j)=>{if(!shown[f])return;const max=Math.max(1,...h.map(p=>p[f]||0)),top=18+j*14,y=v=>H-24-v/max*(H-24-top);
+  const pts=h.map((p,i)=>p[f]===null?null:[x(i),y(p[f]),p[f]]).filter(Boolean);
+  s+='<polyline fill="none" stroke="'+c+'" stroke-width="3" points="'+pts.map(p=>p[0]+","+p[1]).join(" ")+'"/>';
+  pts.forEach(p=>s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="'+c+'"/><text x="'+p[0]+'" y="'+(p[1]-7)+'" text-anchor="middle" style="fill:'+c+'">'+fmt(p[2])+'</text>')});
+ card.innerHTML=s+"</svg>";const leg=el("div","legend");
+ SERIES.forEach(([f,t,c])=>{const b=btn("",()=>{shown[f]=!shown[f];renderChart()},shown[f]?"":"off"),dot=el("i");dot.style.background=c;b.append(dot,t);b.setAttribute("aria-pressed",shown[f]);leg.append(b)});
+ card.append(leg,el("small","mute","Apasă ca să ascunzi sau să afișezi. Fiecare linie are scara ei."));return card}
+
+/* ---- backup ---- */
+async function backup(){const all={};new Set([...Object.keys(server),...Object.keys(dirty)]).forEach(id=>all[id]=doc(id));
+ try{await dl.save({filename:"jurnal-sala.json",data:JSON.stringify(all)})}catch(e){status("Copia nu a fost salvată.")}}
+async function restore(file){if(!file)return;try{const all=JSON.parse(await file.text());let n=0;
+  for(const id in all)if(/^[A-Za-z0-9-]+$/.test(id))for(const k in all[id]){change(id,k,all[id][k]);n++}
+  renderProg();status(n?"Copia a fost restaurată ✓":"Fișierul nu conține date.")}catch(e){status("Fișierul nu este o copie validă.")}}
+
+const VIEWS={log:renderLog,cal:renderCal,ex:renderEx,prog:renderProg,chart:renderChart};
+function render(){for(const v in VIEWS){$(v==="log"||v==="cal"||v==="chart"?v:v).hidden=v!==view;$("n_"+v).setAttribute("aria-pressed",v===view)}VIEWS[view]()}
 function tab(v){view=v;render();scrollTo(0,0)}
-$("nLog").onclick=()=>{open=null;tab("log")};$("nCal").onclick=()=>tab("cal");$("nChart").onclick=()=>tab("chart");
+for(const v in VIEWS)$("n_"+v).onclick=()=>{if(v==="log")open=null;if(v==="prog")editing=null;if(v==="chart"){group=null;detail=null}tab(v)};
 function step(n){if(view==="cal"){month=at(month.getFullYear(),month.getMonth()+n,1);renderCal();return}
- const all=sessions(),c=current(),i=all.findIndex(x=>x.week===c.week&&x.day===c.day),to=all[i+n];if(to){open=to;tab("log")}}
+ const L=model().list,c=current(),to=L[L.indexOf(c)+n];if(to){open=to.date;tab("log")}}
 $("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
-$("export").onclick=async()=>{const rows=["Week,Day,Exercise,Load,Set 1,Set 2,Volume"],p=prog();
- for(let w=1;w<=p.weeks;w++)for(const d in p.days)p.days[d].forEach(n=>{const k=key(d,n),e=entry(w,k),s=stats(w,k);
-  if(e.load||e.r1||e.r2)rows.push([w,d,n,load(w,k)??"",e.r1||"",e.r2||"",s.vol??""].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(","))});
- try{await dl.save({filename:"jurnal-sala.csv",data:rows.join("\n")})}catch(e){status("Exportul nu a reușit sau a fost anulat.")}};
 
-
-dl={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"text/csv"}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}};
-$("import").onchange=async e=>{const f=e.target.files[0];if(!f)return;let n=0;
- for(const line of (await f.text()).split(/\r?\n/).slice(1)){const c=[...line.matchAll(/"((?:[^"]|"")*)"/g)].map(m=>m[1].replace(/""/g,'"'));
-  if(c.length<6)continue;const [w,d,name,l,r1,r2]=c,p=prog();if(!p.days[d]||!p.days[d].includes(name)||!(+w>=1&&+w<=p.weeks))continue;
-  change(wid(p,+w),key(d,name),{load:l.replace(".",","),r1,r2});n++}
- e.target.value="";status(n?n+" rânduri restaurate ✓":"Fișierul nu conține date recunoscute.")};
-navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
-render();
-(async()=>{const offline="Datele sunt pe acest telefon.";if(!window.claude){status(offline);return}
- claude.use("downloads").then(d=>{dl=d;$("export").hidden=!d});
+const fileDownload={save:async({filename,data})=>{const a=el("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}};
+dl=fileDownload;render();
+(async()=>{const offline="Datele sunt pe acest dispozitiv.";if(!window.claude){status(offline);return}
+ claude.use("downloads").then(d=>{if(d)dl=d});
  const slow=setTimeout(()=>{if(!synced)status("Contul nu răspunde. Ce scrii rămâne pe telefon.")},10000);
  const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);const id=db&&user?await user.id():null;
  if(!id){clearTimeout(slow);status(offline);return}
  col=db.collection("data/users/"+id);
  col.onSnapshot(snap=>{if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;clearTimeout(slow);
-  snap.docs.forEach(d=>{server[d.id]={...(d.data().entries||{})}});put("j2_server",server);
+  snap.docs.forEach(d=>{server[d.id]=copy(d.data().entries||{})});cache=null;put("j2_server",server);
   const firstTime=!synced;synced=true;if(firstTime){status("Conectat la cont ✓");save()}
-  if(!(document.activeElement&&/INPUT|SELECT/.test(document.activeElement.tagName)))render()},
+  if(!$("dlg").open&&!(document.activeElement&&/INPUT|SELECT/.test(document.activeElement.tagName)))render()},
   e=>{clearTimeout(slow);synced=false;status("Nu pot citi din cont ("+((e&&e.code)||"eroare")+"). Rămâne pe telefon.")})})();
 </script>
+<script>navigator.storage&&navigator.storage.persist&&navigator.storage.persist();if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
 </body></html>
